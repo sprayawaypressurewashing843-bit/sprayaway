@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Spray Away · Video studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:#0b5cad;--deep:#073b72;--sun:#ffd23f;--bg:light-dark(#f4f8fc,#0b1522);--card:light-dark(#fff,#10223a);--ink:light-dark(#10202f,#e8f0f8);--mute:light-dark(#4a5b6c,#a9bccf);--line:light-dark(#d6e3f2,#22395a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none;cursor:pointer}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#10202f}.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header h1{font-size:22px}header .sp{flex:1}
+header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+.meta{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>Video studio</h1><span class="sp"></span><a class="btn" href="leads">Leads</a><button class="btn" id="logout">Log out</button></header>
+
+<style>
+#gate form{display:grid;gap:12px;max-width:420px;margin:40px auto;background:var(--card);padding:22px;border-radius:16px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;min-height:180px;display:grid;place-items:center;text-align:center;color:var(--mute);cursor:pointer;overflow:hidden;position:relative}
+.drop img{width:100%;max-height:340px;object-fit:contain;display:block}
+video{width:100%;border-radius:12px;background:#000;max-height:70vh}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13px;cursor:pointer}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:18px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gal video{border-radius:0;max-height:260px}.gal figcaption{padding:8px;font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="gate" class="wrap">
+  <form id="gform">
+    <h2>Owner login</h2>
+    <label>Your email<input id="gemail" type="email" autocomplete="email" required></label>
+    <button class="btn sun" type="submit">Email me a login link</button>
+    <p id="gmsg" role="status" class="meta"></p>
+  </form>
+</section>
+
+<main id="app" class="wrap" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>Photo → AI video</h2>
+      <p class="meta">Free AI generation with the open-source Wan model on Hugging Face's free GPUs. Each clip takes a few minutes, and there's a daily free limit.</p>
+      <div class="drop" id="drop" tabindex="0" role="button">Tap to add a photo</div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <label>How should it move?<textarea id="prompt" rows="3">Slow cinematic push-in on a freshly cleaned house, bright sunny day, sparkling clean windows, gentle breeze in the trees</textarea></label>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <label>Format<select id="shape"><option value="v">Vertical (Reels)</option><option value="h">Wide</option></select></label>
+        <label>Seconds<select id="secs"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      </div>
+      <details><summary>Advanced</summary>
+        <label>Hugging Face Space<input id="space" value="Wan-AI/Wan-2.2-5B"></label>
+        <p class="meta">Any public Wan image-to-video Space works. If one is busy or out of free GPU time, try another from huggingface.co/spaces.</p>
+      </details>
+      <button class="btn sun" id="go">Generate video</button>
+      <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+      <p class="meta" id="msg" role="status"></p>
+    </div>
+    <div class="panel">
+      <h2>Result</h2>
+      <video id="out" controls playsinline hidden></video>
+      <p class="meta" id="outmsg">Your clip shows here and saves to your gallery automatically.</p>
+      <a class="btn" id="dl" hidden download="spray-away-clip.mp4">Download</a>
+    </div>
+  </div>
+  <h2 style="margin-top:26px">Gallery</h2>
+  <div class="gal" id="gal"><p class="meta">Loading…</p></div>
+</main>
+
+<script src="config.js"></script>
+<script type="module">
+import { boot, $, esc } from './auth.js';
+const IDEAS = ['Slow push-in, water spray mist catching sunlight', 'Camera orbits the house, golden hour light', 'Pressure washer stream cleans a stripe across dirty concrete', 'Gentle pan across sparkling clean windows'];
+$('chips').innerHTML = IDEAS.map(i => `<button type="button">${esc(i)}</button>`).join('');
+$('chips').onclick = e => { if (e.target.tagName === 'BUTTON') $('prompt').value = e.target.textContent; };
+let sb, photo = null;
+
+function shrink(f, max = 1280) {
+  return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(new Error('photo')), 'image/jpeg', .9); };
+    img.onerror = () => rej(new Error('Could not read that photo')); img.src = u; });
+}
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; photo = await shrink(f);
+  const i = document.createElement('img'); i.alt = 'Selected photo'; i.src = URL.createObjectURL(photo); $('drop').replaceChildren(i); };
+
+function findUrl(o) { // Gradio answers vary: {video:{url}}, {url}, or a plain path
+  if (!o) return null; if (typeof o === 'string') return /^https?:/.test(o) ? o : null;
+  if (Array.isArray(o)) { for (const x of o) { const u = findUrl(x); if (u) return u; } return null; }
+  if (o.url) return o.url; for (const k of ['video', 'value', 'data']) { const u = findUrl(o[k]); if (u) return u; }
+  for (const v of Object.values(o)) { const u = typeof v === 'object' ? findUrl(v) : null; if (u) return u; } return null;
+}
+const say = (t, p) => { $('msg').textContent = t; if (p != null) $('bar').style.width = Math.round(p * 100) + '%'; };
+
+$('go').onclick = async () => {
+  if (!photo) { say('Add a photo first.'); return; }
+  const prompt = $('prompt').value.trim() || 'cinematic slow push-in';
+  const v = $('shape').value === 'v', [h, w] = v ? [1280, 704] : [704, 1280], secs = +$('secs').value;
+  $('go').disabled = true; say('Connecting to the free Wan GPU…', .03);
+  try {
+    const { Client, handle_file } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.8.0/dist/browser.js');
+    const client = await Client.connect($('space').value.trim());
+    const api = await client.view_api();
+    const names = Object.keys(api.named_endpoints || {});
+    const ep = names.find(n => /generate|video|i2v|run/i.test(n)) || names[0];
+    if (!ep) throw new Error('This Space has no API endpoint to call.');
+    const params = api.named_endpoints[ep].parameters || [];
+    const val = p => { const n = (p.parameter_name || p.label || '').toLowerCase();
+      if (/image|img|first/.test(n) && !/last|end/.test(n)) return handle_file(photo);
+      if (/negative/.test(n)) return p.parameter_default ?? 'blurry, distorted, low quality, text, watermark';
+      if (/prompt/.test(n)) return prompt;
+      if (/height/.test(n)) return h; if (/width/.test(n)) return w;
+      if (/duration|second/.test(n)) return secs;
+      if (/seed/.test(n) && !/random/.test(n)) return Math.floor(Math.random() * 1e6);
+      if (p.parameter_has_default) return p.parameter_default;
+      if (/step/.test(n)) return 30; if (/guid|scale|cfg/.test(n)) return 5; if (/shift/.test(n)) return 5;
+      return null; };
+    const data = Object.fromEntries(params.map(p => [p.parameter_name, val(p)]));
+    say('In the queue…', .08);
+    const job = client.submit(ep, data); let result = null, t0 = Date.now();
+    for await (const m of job) {
+      if (m.type === 'status') {
+        if (m.stage === 'error') throw new Error(m.message || 'The Space returned an error.');
+        if (m.queue && m.position != null) say(`In the queue: position ${m.position + 1}${m.eta ? ', about ' + Math.round(m.eta) + ' s' : ''}…`, .1);
+        else if (m.stage === 'pending' || m.stage === 'generating') { const s = Math.round((Date.now() - t0) / 1000); say(`Generating… ${s} s (usually 1–4 min)`, Math.min(.92, .12 + s / 240)); }
+      }
+      if (m.type === 'data') { result = m.data; break; }
+    }
+    const url = findUrl(result);
+    if (!url) throw new Error('The Space finished but sent no video.');
+    say('Saving to your gallery…', .95);
+    const vid = await (await fetch(url)).blob();
+    const shown = URL.createObjectURL(vid);
+    $('out').src = shown; $('out').hidden = false; $('dl').href = shown; $('dl').hidden = false; $('outmsg').textContent = prompt;
+    const id = crypto.randomUUID(), month = new Date().toISOString().slice(0, 7);
+    const inPath = `${month}/${id}.jpg`, outPath = `${month}/${id}.mp4`;
+    await sb.storage.from('videos').upload(inPath, photo, { contentType: 'image/jpeg' });
+    const up = await sb.storage.from('videos').upload(outPath, vid, { contentType: vid.type || 'video/mp4' });
+    if (!up.error) await sb.from('videos').insert({ prompt, model: $('space').value.trim(), input_path: inPath, output_path: outPath });
+    say('Done.', 1); gallery();
+  } catch (e) {
+    const t = String(e?.message || e);
+    say(/quota|ZeroGPU|exceeded/i.test(t) ? 'The free GPU time for today is used up. Try again later, or pick another Space under Advanced.' : 'Problem: ' + t, 0);
+  } finally { $('go').disabled = false; }
+};
+
+async function gallery() {
+  const { data, error } = await sb.from('videos').select('*').order('created_at', { ascending: false }).limit(24);
+  if (error) { $('gal').innerHTML = `<p class="meta">${esc(error.message)}</p>`; return; }
+  if (!data.length) { $('gal').innerHTML = '<p class="meta">No videos yet.</p>'; return; }
+  const { data: urls } = await sb.storage.from('videos').createSignedUrls(data.map(r => r.output_path), 3600);
+  $('gal').innerHTML = '';
+  data.forEach((r, i) => { const f = document.createElement('figure'), vd = document.createElement('video'), c = document.createElement('figcaption');
+    vd.src = urls?.[i]?.signedUrl || ''; vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; c.textContent = r.prompt || ''; f.append(vd, c); $('gal').append(f); });
+}
+boot(client => { sb = client; gallery(); });
+</script>
+</body>
+</html>
