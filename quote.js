@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 
 if (C.supabaseUrl && C.supabaseAnonKey) {
   try {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
     const sb = createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession: false } });
     window.SA_send = true;
     $('qPhotoWrap').hidden = false;

@@ -3,7 +3,7 @@
 -- Change the email below if you ever log in with a different address.
 
 create or replace function public.is_owner() returns boolean
-language sql stable as $$
+language sql stable set search_path = '' as $$
   select coalesce(auth.jwt() ->> 'email', '') = 'sprayawaypressurewashing843@gmail.com'
 $$;
 
@@ -32,6 +32,9 @@ create policy "owner reads leads" on public.leads for select to authenticated us
 drop policy if exists "owner updates leads" on public.leads;
 create policy "owner updates leads" on public.leads for update to authenticated using (public.is_owner()) with check (public.is_owner());
 
+grant insert on public.leads to anon, authenticated;
+grant select, update on public.leads to authenticated;
+
 -- AI videos made in the private studio
 create table if not exists public.videos (
   id uuid primary key default gen_random_uuid(),
@@ -45,6 +48,8 @@ create table if not exists public.videos (
 alter table public.videos enable row level security;
 drop policy if exists "owner manages videos" on public.videos;
 create policy "owner manages videos" on public.videos for all to authenticated using (public.is_owner()) with check (public.is_owner());
+
+grant select, insert, update, delete on public.videos to authenticated;
 
 -- Private file buckets (8 MB photos, 60 MB videos)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

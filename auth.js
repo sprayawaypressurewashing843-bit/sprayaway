@@ -10,7 +10,7 @@ export async function boot(onReady) {
     gmsg.textContent = 'Supabase is not connected yet. Fill in config.js (see SETUP.md).';
     $('gform').hidden = true; return;
   }
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
   const sb = createClient(C.supabaseUrl, C.supabaseAnonKey);
   const show = session => {
     const ok = session && (session.user.email || '').toLowerCase() === (C.ownerEmail || '').toLowerCase();
