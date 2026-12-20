@@ -18,6 +18,7 @@
 :root{color-scheme:light dark;--blue:#0b5cad;--deep:#073b72;--sun:#ffd23f;--bg:light-dark(#ffffff,#0b1522);--soft:light-dark(#eef5fd,#10223a);--ink:light-dark(#10202f,#e8f0f8);--mute:light-dark(#4a5b6c,#a9bccf);--line:light-dark(#d6e3f2,#22395a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
 h2{font-size:clamp(28px,4vw,42px)}
@@ -161,24 +162,32 @@ label{font-weight:600;font-size:15px;display:grid;gap:6px}
 input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .note{font-size:14px;color:var(--mute);margin:0}
+.note.ok{color:var(--ink);font-weight:600}.note.err{color:#d93025}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.btn:disabled{opacity:.6;cursor:default}
 .contact a{display:block;font-weight:600;font-size:18px;margin:6px 0;overflow-wrap:anywhere}
 @media(max-width:820px){#quote .wrap{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 </style>
 <section id="quote"><div class="wrap">
   <div class="contact">
     <h2>Get your free quote</h2>
-    <p style="color:var(--mute)">Fill this out and it opens a ready-to-send email to me. Attach a photo of your house for the fastest price.</p>
+    <p style="color:var(--mute)">Fill this out and add a photo or two of your house. I'll get back to you with a flat price, usually the same day.</p>
     <p style="margin-top:22px;font-weight:600">Or reach me directly</p>
     <a href="mailto:sprayawaypressurewashing843@gmail.com">sprayawaypressurewashing843@gmail.com</a>
     <a id="phoneLink" href="tel:+18439645051">Call or text (843) 964-5051</a>
   </div>
-  <form id="qf">
-    <div class="row2"><label>Name<input id="qName" required autocomplete="name"></label><label>Phone<input id="qPhone" type="tel" autocomplete="tel"></label></div>
+  <form id="qf" novalidate>
+    <div class="row2"><label>Name<input id="qName" required autocomplete="name" maxlength="100"></label><label>Phone<input id="qPhone" type="tel" autocomplete="tel" maxlength="40"></label></div>
+    <label>Email (optional)<input id="qEmail" type="email" autocomplete="email" maxlength="120"></label>
+    <label>Street address (optional)<input id="qAddr" autocomplete="street-address" maxlength="200" placeholder="Helps me price it from the street view"></label>
     <div class="row2"><label>Town<select id="qTown"></select></label><label>Home<select id="qHome"><option>1 story</option><option>2 stories</option><option>3 stories</option></select></label></div>
     <label>What do you need?<select id="qSvc"><option>Window cleaning (outside)</option><option>Window cleaning (inside + outside)</option><option>House soft wash</option><option>Gutter cleaning</option><option>Driveway / walkway</option><option>A mix, see notes</option></select></label>
-    <label>Notes<textarea id="qNotes" rows="3" placeholder="Number of windows, best days, anything I should know"></textarea></label>
-    <button class="btn sun" type="submit">Send my quote request</button>
-    <p class="note" id="qMsg">Opens your email app with everything filled in. If it doesn't open, email the address on the left.</p>
+    <label>Notes<textarea id="qNotes" rows="3" maxlength="2000" placeholder="Number of windows, best days, anything I should know"></textarea></label>
+    <label id="qPhotoWrap" hidden>Photos of your house (up to 4)<input id="qPhotos" type="file" accept="image/*" multiple></label>
+    <div id="qThumbs" class="thumbs"></div>
+    <input id="qWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <button class="btn sun" type="submit" id="qBtn">Send my quote request</button>
+    <p class="note" id="qMsg" role="status">Opens your email app with everything filled in. If it doesn't open, email the address on the left.</p>
   </form>
 </div></section>
 
@@ -214,14 +223,16 @@ const faqs=[
 document.getElementById('faqs').innerHTML=faqs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 if(PHONE){const d=PHONE.replace(/[^0-9+]/g,'');const p=document.getElementById('phoneLink');p.href='sms:'+d;p.textContent='Call or text '+PHONE;p.hidden=false;const h=document.getElementById('heroCall');h.href='sms:'+d;h.textContent='Text '+PHONE;}
 else{const h=document.getElementById('heroCall');h.href='mailto:'+EMAIL;}
-document.getElementById('qf').addEventListener('submit',e=>{
- e.preventDefault();
+window.SA_mailto=()=>{
  const v=id=>document.getElementById(id).value.trim();
- const body=`Name: ${v('qName')}\nPhone: ${v('qPhone')}\nTown: ${v('qTown')}\nHome: ${v('qHome')}\nService: ${v('qSvc')}\nNotes: ${v('qNotes')}\n\n(Attach a photo of your house for the fastest quote.)`;
+ const body=`Name: ${v('qName')}\nPhone: ${v('qPhone')}\nEmail: ${v('qEmail')}\nAddress: ${v('qAddr')}\nTown: ${v('qTown')}\nHome: ${v('qHome')}\nService: ${v('qSvc')}\nNotes: ${v('qNotes')}\n\n(Attach a photo of your house for the fastest quote.)`;
  location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Quote request - '+v('qName')+' ('+v('qTown')+')')}&body=${encodeURIComponent(body)}`;
  document.getElementById('qMsg').textContent='Your email app should open now with your request filled in. If it didn\'t, email '+EMAIL+'.';
-});
+};
+document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault();if(!window.SA_send)window.SA_mailto();});
 }
 </script>
+<script src="config.js"></script>
+<script type="module" src="quote.js"></script>
 </body>
 </html>
