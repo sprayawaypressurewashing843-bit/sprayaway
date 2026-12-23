@@ -44,7 +44,7 @@ nav .links a{text-decoration:none;opacity:.9;font-weight:500}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top"><span class="drop"></span>Spray Away</a>
-  <div class="links"><a href="#services">Services</a><a href="#areas">Areas</a><a href="#faq">FAQ</a><a class="btn sun" href="#quote">Free quote</a></div>
+  <div class="links"><a href="#services">Services</a><a href="#prices">Prices</a><a href="#areas">Areas</a><a href="#faq">FAQ</a><a class="btn sun" href="#quote">Free quote</a></div>
 </div></nav>
 
 <style>
@@ -68,7 +68,7 @@ nav .links a{text-decoration:none;opacity:.9;font-weight:500}
     <h1>Streak-free windows for Lowcountry homes</h1>
     <p class="lead">Spray Away cleans windows, siding, gutters and driveways around Moncks Corner, Cane Bay, Nexton, Goose Creek and Summerville. Send a photo, get a price the same day.</p>
     <div class="cta"><a class="btn sun" href="#quote">Get a free quote</a><a class="btn ghost" id="heroCall" href="#quote">Email Paul</a></div>
-    <ul class="ticks"><li>Owner on every job</li><li>Inside &amp; outside glass</li><li>Screens &amp; tracks included</li></ul>
+    <ul class="ticks"><li>Owner on every job</li><li>Inside &amp; outside glass</li><li>Prices up front</li></ul>
   </div>
   <div>
     <div class="ba">
@@ -92,6 +92,19 @@ nav .links a{text-decoration:none;opacity:.9;font-weight:500}
   <h2>What I clean</h2>
   <p style="color:var(--mute);max-width:40em">Residential only, done by hand with professional squeegees and soft-wash methods that are safe for vinyl siding and screens.</p>
   <div class="grid4" id="svcs"></div>
+</div></section>
+
+<style>
+#prices{padding:0 0 72px}
+.price{font-family:Archivo,Inter,sans-serif;font-weight:800;font-size:38px;line-height:1;margin:6px 0 10px;color:light-dark(var(--blue),var(--sun))}
+</style>
+<section id="prices"><div class="wrap">
+  <h2>Simple window prices</h2>
+  <div class="grid4">
+    <div class="svc"><h3>Outside only</h3><div class="price">$99</div><p>One-story home, up to 15 windows.</p></div>
+    <div class="svc"><h3>Inside and outside</h3><div class="price">$169</div><p>One-story home, up to 15 windows. Screens and tracks included.</p></div>
+    <div class="svc"><h3>Two stories or more windows</h3><div class="price">Photo quote</div><p>Send a photo and get a flat price before I start.</p></div>
+  </div>
 </div></section>
 
 <style>
@@ -217,8 +230,8 @@ const towns=["Moncks Corner","Cane Bay","Nexton","Carnes Crossroads","Goose Cree
 document.getElementById('towns').innerHTML=towns.map(t=>`<span>${t}</span>`).join('');
 document.getElementById('qTown').innerHTML=towns.concat(["Other"]).map(t=>`<option>${t}</option>`).join('');
 const faqs=[
- ["How much does window cleaning cost?","It depends on how many windows you have and how many stories. Send a photo and I'll give you a flat price the same day, with no surprise add-ons."],
- ["Do you clean inside too?","Yes. You can choose outside only, or inside and outside. Screens and tracks are included."],
+ ["How much does window cleaning cost?","A one-story home with up to 15 windows is $99 outside only, or $169 inside and outside with screens and tracks. For anything bigger, send a photo and I'll give you a flat price the same day."],
+ ["Do you clean inside too?","Yes. You can choose outside only, or inside and outside. Screens and tracks are included with inside and outside cleaning."],
  ["How often should windows be cleaned?","Most Lowcountry homes look best with a cleaning every 6 months, and many people book one right after spring pollen season."],
  ["Is soft washing safe for my siding?","Yes. Soft washing uses low pressure and a cleaning solution instead of blasting, so it cleans vinyl siding without forcing water behind it."],
  ["When do I pay?","After the job, once you've looked it over and you're happy."]];
